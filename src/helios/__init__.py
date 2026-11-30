@@ -13,33 +13,29 @@ try:
         if not success:
             break
 
-        green = np.uint8([[[0, 0, 255]]])
+        green = np.uint8([[[0, 255, 0]]])
         hsv_green = cv2.cvtColor(green, cv2.COLOR_BGR2HSV)
         print(hsv_green)
 
         hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
 
-        lower_red_00 = np.array([0, 100, 100])
-        upper_red_00 = np.array([10, 255, 255])
-
-        lower_red_01 = np.array([0, 100, 100])
-        upper_red_01 = np.array([10, 255, 255])
-
         lower_green = np.array([35, 100, 100])
         upper_green = np.array([85, 255, 255])
 
-        lower_blue = np.array([110,50,50])
-        upper_blue = np.array([130,255,255])
-
-        redLowMask = cv2.inRange(hsv, lower_red_00, upper_red_00)
-        redUpMask = cv2.inRange(hsv, lower_red_01, upper_red_01)
         greenMask = cv2.inRange(hsv, lower_green, upper_green)
-        blueMask = cv2.inRange(hsv, lower_blue, upper_blue)
 
-        res = cv2.bitwise_or(redLowMask, greenMask, blueMask)
+        res = cv2.bitwise_and(frame, frame, mask=greenMask)
+
+        edge = cv2.Canny(res, 100, 200)
+
+        contours, hierarchy = cv2.findContours(edge, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        greenContours, greenHierarchy = cv2.findContours(greenMask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+
+        cv2.drawContours(frame, greenContours, -1, (0, 0, 255), 3)
 
         cv2.imshow('frame', frame)
         cv2.imshow('res', res)
+        cv2.imshow('edge', edge)
 
         k = cv2.waitKey(5) & 0xFF
         if k == 27:
