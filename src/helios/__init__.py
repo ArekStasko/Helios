@@ -28,10 +28,12 @@ try:
 
         edge = cv2.Canny(res, 100, 200)
 
-        contours, hierarchy = cv2.findContours(edge, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
         greenContours, greenHierarchy = cv2.findContours(greenMask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
 
-        cv2.drawContours(frame, greenContours, -1, (0, 0, 255), 3)
+        for contour in greenContours:
+            area = cv2.contourArea(contour)
+            if area > 1000:
+                cv2.drawContours(frame, [contour], -1, (0, 0, 255), 3)
 
         cv2.imshow('frame', frame)
         cv2.imshow('res', res)
