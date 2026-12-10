@@ -9,6 +9,8 @@ if not camera.isOpened():
     raise RuntimeError('Could not start camera.')
 
 try:
+    previousCX = 0
+    previousCY = 0
     while True:
         success, frame = camera.read()
 
@@ -34,6 +36,21 @@ try:
             cv2.rectangle(frame, (x, y), (x + w, y + h), (255, 0, 0), 2)
             cv2.circle(frame, (cx, cy), 5, (255, 0, 0), 2)
             cv2.putText(frame, str(area), (x, y), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 255), 2)
+
+            if (cx - previousCX) > 0:
+                cv2.putText(frame, "RIGHT", (10, 10), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 255), 2)
+
+            if (cx - previousCX) < 0:
+                cv2.putText(frame, "LEFT", (10, 10), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 255), 2)
+
+            if (cy - previousCY) > 0:
+                cv2.putText(frame, "BOTTOM", (10, 40), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 255), 2)
+
+            if (cy - previousCY) < 0:
+                cv2.putText(frame, "TOP", (10, 40), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 255), 2)
+
+            previousCX = cx
+            previousCY = cy
 
         cv2.imshow('frame', frame)
 
